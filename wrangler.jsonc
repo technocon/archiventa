@@ -1,0 +1,12 @@
+// Cloudflare Workers static-assets config. `npm run build` writes dist/, `npx wrangler deploy` uploads it.
+// _headers in dist/ is applied by Cloudflare; there is no server code.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "archiventa",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  }
+}

@@ -2,7 +2,17 @@
 
 The upload file is `archiventa-pages-upload.zip`. It holds the built site, with security headers in `_headers` and the favicon.
 
-## Option A: Deploy from GitHub (recommended)
+## Option A: Deploy from GitHub as a Worker (what the Cloudflare dashboard offers now)
+
+Use **Workers & Pages → Create → Import a repository** and pick `technocon/archiventa`. The settings are:
+- Build command: `npm run build`
+- Deploy command: `npx wrangler deploy`. This reads `wrangler.jsonc`, which uploads `dist/` as static assets.
+- Preview command: `npx wrangler versions upload`
+- Variable: `NODE_VERSION` = `22`
+
+Every push to `main` then deploys automatically. `_headers` applies the same way it does on Pages.
+
+## Option A2: Deploy from GitHub with Pages
 
 1. Go to **Workers & Pages → Create → Pages → Connect to Git**, then choose this repository.
 2. Set **Framework preset** to `None`, **Build command** to `npm run build`, and **Build output directory** to `dist`.
