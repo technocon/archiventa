@@ -1,0 +1,31 @@
+# Archiventa website (working build)
+
+Single-page landing site for the AI archive brokerage. React + TypeScript +
+Vite, with gsap for animation. No backend, no tracking, no external fonts.
+
+## Run it
+
+    npm install
+    npm run dev       # local dev server
+    npm run build     # static site in dist/ (open dist/index.html via any static host)
+
+## Change the brand name
+
+Everything that names the company is in `src/brand.ts`. Change `BRAND_NAME`
+and rebuild: the tab title, logo mark (first letter), header, footer
+wordmark and disclaimer all follow. Copy for every section is in the same file.
+
+## Turn on the enquiry form
+
+The hero form drafts an enquiry and shows what happens next. It sends
+nothing until `CONTACT_EMAIL` in `src/brand.ts` is set; then "Send by email"
+opens the visitor's mail app with the enquiry filled in. There are no file
+uploads by design (metadata only).
+
+## Before going live
+
+- Remove `<meta name="robots" content="noindex">` from `index.html`.
+- Deploy: `npm run build`, then upload `dist/` to Cloudflare Pages (see DEPLOY-CLOUDFLARE.md).
+- Set `CONTACT_EMAIL`, and add privacy notice / imprint pages (needed for
+  German and Dutch visitors).
+- Keep `THIRD_PARTY_NOTICES.md` (MIT credit to Kedhareswer Naidu).
