@@ -604,6 +604,12 @@ export default function MosaicPromptTemplate({
     const role = platforms[platform]?.label || ""
     const region = models[model]?.label || ""
     onSubmit?.({ prompt: text, platform: role, model: region })
+    // Carry the text into the full questionnaire. It travels in the URL fragment, which the
+    // browser never sends to a server or puts in a Referer header; intake.js reads and clears it.
+    if (intakeHref) {
+      window.location.href = intakeUrl(platform) + "#prefill=" + encodeURIComponent(text.slice(0, 1500))
+      return
+    }
     if (cardRef.current) prevHeight.current = cardRef.current.offsetHeight
     setSent({ role, region, prompt: text })
     setPhase("done")
