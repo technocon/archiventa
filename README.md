@@ -39,3 +39,16 @@ uploads by design (metadata only).
 all of them (company, address, register, supervisory authority, governing law)
 before removing `noindex`. These are drafts, not legal advice; have them
 checked once the company and its jurisdiction are settled.
+
+## Intake questionnaire
+
+`/intake/` (static files in `public/intake/`) is a step-by-step questionnaire
+for archive holders, advisers and AI buyers (`?role=holder|adviser|buyer`).
+It collects metadata only and accepts no files. The header and "Who we serve"
+buttons link to it via `intakeHref` in `src/brand.ts`.
+
+While `ENDPOINT` in `public/intake/intake.js` is empty, answers go out as an
+email the visitor sends to `hello@archiventa.com`. To connect a CRM (planned:
+Twenty), add a Worker route such as `/api/intake` that accepts the JSON
+payload described at the top of `intake.js`, protect it with Cloudflare
+Turnstile, set `ENDPOINT`, and update section 3 of the privacy notice.

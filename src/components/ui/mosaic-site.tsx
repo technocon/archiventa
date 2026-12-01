@@ -92,6 +92,8 @@ export type MosaicLabels = {
   kickerFeatures: string
   kickerPricing: string
   backToTop: string
+  /** Link from the drafted enquiry to the full questionnaire. */
+  fullForm?: string
   scrollCue: string
 }
 
@@ -123,6 +125,8 @@ export interface MosaicPromptTemplateProps {
   footerNote: string
   /** Small print under the footer row. */
   disclaimer?: string
+  /** Full questionnaire page. When set, the header and plan buttons go there (with ?role=holder|adviser|buyer). */
+  intakeHref?: string
   /** Plain links under the small print (privacy, terms, imprint). */
   legalLinks?: { label: string; href: string }[]
   /** Where "Send by email" goes. Empty means the form is a preview only. */
@@ -524,6 +528,7 @@ export default function MosaicPromptTemplate({
   footerNote,
   disclaimer,
   legalLinks,
+  intakeHref,
   contactEmail,
   labels: L,
   accent = "ice",
@@ -578,7 +583,12 @@ export default function MosaicPromptTemplate({
     [reduced],
   )
 
-  const getStarted = () => go("home", true)
+  const INTAKE_ROLES = ["holder", "adviser", "buyer"]
+  const intakeUrl = (role?: number) => (intakeHref ? intakeHref + "?role=" + (INTAKE_ROLES[role ?? 0] || "holder") : "")
+  const getStarted = () => {
+    if (intakeHref) window.location.href = intakeUrl(0)
+    else go("home", true)
+  }
 
   /* ---------- composer ---------- */
 
@@ -1356,6 +1366,11 @@ export default function MosaicPromptTemplate({
                       ) : (
                         <span className="mpt-note">{L.notConnected}</span>
                       )}
+                      {intakeHref && (
+                        <a className="mpt-ghost" href={intakeUrl(platform)}>
+                          {L.fullForm ?? "Full questionnaire"}
+                        </a>
+                      )}
                     </div>
                   </div>
                   <div className="mpt-next mpt-enter">
@@ -1440,6 +1455,10 @@ export default function MosaicPromptTemplate({
                     type="button"
                     className={p.featured ? "mpt-solid mpt-plan-cta" : "mpt-ghost mpt-plan-cta"}
                     onClick={() => {
+                      if (intakeHref) {
+                        window.location.href = intakeUrl(typeof p.role === "number" ? p.role : 0)
+                        return
+                      }
                       if (typeof p.role === "number") setPlatform(p.role)
                       if (phase !== "idle") reset(true)
                       go("home", true)

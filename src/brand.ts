@@ -150,6 +150,7 @@ export const siteProps: MosaicPromptTemplateProps = {
   ],
 
   footerNote: "Broker, never custodian.",
+  intakeHref: "/intake/",
   legalLinks: [
     { label: "Privacy notice", href: "/privacy/" },
     { label: "Terms of use", href: "/terms/" },
@@ -177,6 +178,7 @@ export const siteProps: MosaicPromptTemplateProps = {
     kickerFeatures: "Approach",
     kickerPricing: "Who we serve",
     backToTop: "Back to top",
+    fullForm: "Full questionnaire",
     scrollCue: "Scroll to our approach",
   },
 }

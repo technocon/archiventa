@@ -65,7 +65,7 @@ page("privacy", "Privacy notice", f"""
 <p>The site uses <strong>no cookies, no analytics, no advertising or tracking tools, and no third-party fonts or scripts</strong>. Nothing is stored on your device.</p>
 
 <h2>3. Enquiries</h2>
-<p>The enquiry box on the home page does not send anything to us by itself. When you choose "Send by email", your own email program opens with the text you wrote, and nothing reaches us unless you send that email.</p>
+<p>The enquiry box on the home page and the questionnaire at <a href="/intake/">/intake/</a> do not send anything to us by themselves, and they store nothing on your device. When you choose "Send by email", your own email program opens with your answers, and nothing reaches us unless you send that email. The questionnaire asks only for your own contact details and a description of the records; it does not accept files.</p>
 <p>When you email us, we process your name, email address, organisation and the contents of your message to answer you and, where relevant, to assess and prepare a possible brokerage engagement.</p>
 <ul>
 <li>Legal basis: steps prior to entering a contract at your request (Art. 6(1)(b) GDPR), and our legitimate interest in answering business enquiries (Art. 6(1)(f) GDPR).</li>
