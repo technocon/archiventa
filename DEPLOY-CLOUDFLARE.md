@@ -12,7 +12,7 @@ In **Workers & Pages → archiventa → Settings → Build**:
 - Git repository: `technocon/archiventa`, production branch `main`
 - Build command: `npm run build`
 - Deploy command: `npx wrangler deploy`
-- Non-production branch deploy command: `npx wrangler versions upload` (the default)
+- Non-production branch deploy command: `npx wrangler preview` (the default; needs the `previews` block in `wrangler.jsonc`)
 - Build variable: `NODE_VERSION` = `22`
 - API token: the dedicated "archiventa build token"
 
@@ -22,8 +22,9 @@ Every push to `main` deploys to production. Custom domain: `archiventa.com`
 ## Branch previews
 
 Turn on **Builds for non-production branches** in the same Build settings.
-Each branch push then uploads a version without promoting it, and Cloudflare
-posts a preview URL on the commit / pull request. Check the preview, then merge
+Each branch push then runs `npx wrangler preview`, which uploads a preview
+without touching production, and Cloudflare posts a preview URL on the commit /
+pull request. Keep `"previews": {}` in `wrangler.jsonc`, or branch builds fail. Check the preview, then merge
 the pull request to deploy.
 
 ## Rolling back
