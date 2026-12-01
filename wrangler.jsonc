@@ -8,5 +8,13 @@
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "none"
+  },
+  // Turned on in the dashboard 2026-12-01; kept here so Git deploys don't switch it off.
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "persist": true
+    }
   }
 }
