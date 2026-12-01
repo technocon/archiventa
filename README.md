@@ -57,6 +57,12 @@ buyers (`?role=holder|adviser|buyer`). It collects metadata only and accepts no
 files ("describe, don't send"). The header and "Who we serve" buttons link to
 it via `intakeHref` in `src/brand.ts`.
 
+Pressing Continue in the home page prompt box opens `/intake/` for the chosen
+role and carries the typed text over as `#prefill=...` in the URL fragment (never
+sent to a server). `intake.js` reads it once, clears it from the address bar, and
+fills the main description field (`description` for holders and advisers,
+`domains` for buyers).
+
 While `ENDPOINT` in `public/intake/intake.js` is empty, answers go out as an
 email the visitor sends to `hello@archiventa.com`. To connect a CRM (planned:
 a self-hosted Twenty), add a Worker route such as `/api/intake` that accepts

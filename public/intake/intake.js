@@ -183,6 +183,30 @@
   var data = { holder: {}, adviser: {}, buyer: {} }
   var stepIdx = 0
 
+  /* Text typed into the home page prompt box arrives in the URL fragment (#prefill=...),
+     which is never sent to a server. Read it once, then remove it from the address bar. */
+  var PREFILL_FIELD = { holder: "description", adviser: "description", buyer: "domains" }
+  var prefill = ""
+  try {
+    var hp = new URLSearchParams(location.hash.slice(1))
+    prefill = (hp.get("prefill") || "").trim()
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search)
+  } catch (e) { prefill = "" }
+  function findField(r, id) {
+    for (var i = 0; i < FORMS[r].length; i++) {
+      var all = []
+      FORMS[r][i].fields.forEach(function (f) { if (f.row) all = all.concat(f.row); else all.push(f) })
+      for (var j = 0; j < all.length; j++) if (all[j].id === id) return { step: i, field: all[j] }
+    }
+    return null
+  }
+  function prefillStep(r) { var hit = findField(r, PREFILL_FIELD[r]); return hit ? hit.step : -1 }
+  function applyPrefill(r) {
+    if (!prefill) return
+    var id = PREFILL_FIELD[r], hit = findField(r, id), max = (hit && hit.field.max) || 1500
+    if (!data[r][id]) data[r][id] = prefill.slice(0, max)
+  }
+
   function steps() { return FORMS[role].concat([FINAL]) }
   function flat(fields, d) {
     var out = []
@@ -290,6 +314,10 @@
     ]))
     card.appendChild(el("h2", { id: "step-title", tabindex: "-1", text: s.title }))
     if (s.intro) card.appendChild(el("p", { class: "step-intro", text: s.intro }))
+    var ps = prefill ? prefillStep(role) : -1
+    if (stepIdx === 0 && ps > 0 && d[PREFILL_FIELD[role]] && prefill.indexOf(d[PREFILL_FIELD[role]]) === 0) {
+      card.appendChild(el("p", { class: "notice", text: "We have carried over what you wrote on the home page. You will find it in step " + (ps + 1) + ", where you can edit it." }))
+    }
     if (s === FINAL) {
       card.appendChild(renderReview())
       if (!ENDPOINT) card.appendChild(el("p", { class: "notice", text: "Sending opens your own email program with these answers addressed to " + CONTACT_EMAIL + ". Nothing reaches us until you press send there." }))
@@ -451,6 +479,7 @@
   var roleBtns = document.querySelectorAll(".roles [data-role]")
   function setRole(r, scroll) {
     role = r; stepIdx = 0
+    applyPrefill(r)
     roleBtns.forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-role") === r)); b.tabIndex = b.getAttribute("data-role") === r ? 0 : -1 })
     var u = new URL(location.href); u.searchParams.set("role", r); history.replaceState(null, "", u)
     render(scroll)
