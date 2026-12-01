@@ -7,7 +7,7 @@ The upload file is `archiventa-pages-upload.zip`. It holds the built site, with 
 Use **Workers & Pages → Create → Import a repository** and pick `technocon/archiventa`. The settings are:
 - Build command: `npm run build`
 - Deploy command: `npx wrangler deploy`. This reads `wrangler.jsonc`, which uploads `dist/` as static assets.
-- Preview command: `npx wrangler versions upload`
+- Preview command: leave the default (`npx wrangler preview`)
 - Variable: `NODE_VERSION` = `22`
 
 Every push to `main` then deploys automatically. `_headers` applies the same way it does on Pages.
