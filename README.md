@@ -29,3 +29,13 @@ uploads by design (metadata only).
 - Set `CONTACT_EMAIL`, and add privacy notice / imprint pages (needed for
   German and Dutch visitors).
 - Keep `THIRD_PARTY_NOTICES.md` (MIT credit to Kedhareswer Naidu).
+
+## Legal pages
+
+`/privacy/`, `/terms/` and `/imprint/` are static pages generated from
+`legal/build-legal.py` into `public/`. Edit the texts there, then run
+`python3 legal/build-legal.py` and commit the regenerated files. Anything in
+`[[double brackets]]` is a placeholder and shows highlighted on the page: fill
+all of them (company, address, register, supervisory authority, governing law)
+before removing `noindex`. These are drafts, not legal advice; have them
+checked once the company and its jurisdiction are settled.

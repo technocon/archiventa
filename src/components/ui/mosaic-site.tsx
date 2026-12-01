@@ -123,6 +123,8 @@ export interface MosaicPromptTemplateProps {
   footerNote: string
   /** Small print under the footer row. */
   disclaimer?: string
+  /** Plain links under the small print (privacy, terms, imprint). */
+  legalLinks?: { label: string; href: string }[]
   /** Where "Send by email" goes. Empty means the form is a preview only. */
   contactEmail?: string
   labels: MosaicLabels
@@ -521,6 +523,7 @@ export default function MosaicPromptTemplate({
   nextSteps,
   footerNote,
   disclaimer,
+  legalLinks,
   contactEmail,
   labels: L,
   accent = "ice",
@@ -1482,6 +1485,15 @@ export default function MosaicPromptTemplate({
             </span>
           </div>
           {disclaimer && <p className="mpt-disclaimer">{disclaimer}</p>}
+          {legalLinks && legalLinks.length > 0 && (
+            <nav className="mpt-legal" aria-label="Legal">
+              {legalLinks.map((l) => (
+                <a key={l.href} href={l.href}>
+                  {l.label}
+                </a>
+              ))}
+            </nav>
+          )}
         </div>
       </footer>
     </div>
@@ -1664,6 +1676,7 @@ const MPT_CSS = `
 .mpt-next li{display:grid;grid-template-columns:20px 1fr;gap:8px;font-size:13px;line-height:1.45;color:#c4c4cb}
 .mpt-next li span{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:650;color:var(--mpt-ink);background:linear-gradient(160deg,var(--mpt-a1),var(--mpt-a2))}
 .mpt-plan-meta{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mpt-a2)}
+.mpt-legal{display:flex;flex-wrap:wrap;gap:18px;margin-top:14px;font-size:12.5px}.mpt-legal a{color:var(--mpt-mute);text-decoration:none}.mpt-legal a:hover{color:var(--mpt-fg)}
 .mpt-disclaimer{margin-top:18px;font-size:12px;line-height:1.55;color:var(--mpt-dim);max-width:90ch}
 
 @media (max-width:980px){

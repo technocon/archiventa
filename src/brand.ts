@@ -150,6 +150,11 @@ export const siteProps: MosaicPromptTemplateProps = {
   ],
 
   footerNote: "Broker, never custodian.",
+  legalLinks: [
+    { label: "Privacy notice", href: "/privacy/" },
+    { label: "Terms of use", href: "/terms/" },
+    { label: "Imprint", href: "/imprint/" },
+  ],
   disclaimer: `${B} is an intermediary. It does not buy, hold, copy, host or process archive contents, and it does not certify rights. Owners and buyers carry out their own diligence and contract directly. Please do not send files, samples, credentials or personal data through this site.`,
 
   labels: {
