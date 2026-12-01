@@ -8,5 +8,15 @@
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "none"
+  },
+  // Required by `npx wrangler preview`, the non-production branch deploy command. Empty is fine.
+  "previews": {},
+  // Turned on in the dashboard 2026-12-01; kept here so Git deploys don't switch it off.
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "persist": true
+    }
   }
 }
