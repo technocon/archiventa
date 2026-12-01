@@ -329,7 +329,7 @@
     })
     card.appendChild(el("div", { class: "actions" }, [
       el("button", { type: "button", class: "btn ghost", hidden: stepIdx === 0, onclick: back, text: "Back" }),
-      el("button", { type: "submit", class: "btn solid", text: s === FINAL ? (ENDPOINT ? "Submit" : "Send by email") : "Continue" }),
+      el("button", { type: "submit", class: "btn solid" + (s === FINAL ? " send" : ""), text: s === FINAL ? (ENDPOINT ? "Submit" : "Send by email") : "Continue" }),
     ]))
     app.appendChild(card)
     if (scroll) {
