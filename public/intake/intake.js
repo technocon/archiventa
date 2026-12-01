@@ -209,7 +209,7 @@
   }
 
   function labelKids(f) {
-    return [f.label, f.required ? el("span", { class: "req", "aria-hidden": "true", text: " *" }) : el("span", { class: "opt", text: " (optional)" })]
+    return [f.label, f.required ? el("span", { class: "req", "aria-hidden": "true", text: "*" }) : null]
   }
 
   function renderField(f, d) {
@@ -222,7 +222,6 @@
     if (f.type === "radio" || f.type === "checks") {
       wrap = el("fieldset", { class: "field", "data-id": f.id, "aria-describedby": describedby })
       wrap.appendChild(el("legend", null, labelKids(f)))
-      if (f.hint) wrap.appendChild(el("span", { class: "hint", id: hintId, text: f.hint }))
       var box = el("div", { class: "choices" + (f.cols ? " cols" : "") })
       f.options.forEach(function (o, i) {
         var checked = f.type === "radio" ? v === o : Array.isArray(v) && v.indexOf(o) >= 0
@@ -240,10 +239,10 @@
         box.appendChild(el("label", { class: "choice", for: id + "-" + i }, [input, el("span", { text: o })]))
       })
       wrap.appendChild(box)
+      if (f.hint) wrap.appendChild(el("span", { class: "hint", id: hintId, text: f.hint }))
     } else {
       wrap = el("div", { class: "field", "data-id": f.id })
       wrap.appendChild(el("label", { for: id }, labelKids(f)))
-      if (f.hint) wrap.appendChild(el("span", { class: "hint", id: hintId, text: f.hint }))
       var common = { id: id, name: f.id, "aria-describedby": describedby, autocomplete: f.autocomplete || "off" }
       if (f.type === "select") {
         control = el("select", common, [el("option", { value: "", text: "Select…" })].concat(f.options.map(function (o) { return el("option", { value: o, text: o, selected: v === o }) })))
@@ -265,6 +264,7 @@
       control.addEventListener("input", save)
       control.addEventListener("change", save)
       wrap.appendChild(control)
+      if (f.hint) wrap.appendChild(el("span", { class: "hint", id: hintId, text: f.hint }))
     }
     wrap.appendChild(el("p", { class: "err", id: errId, hidden: true }))
     return wrap
@@ -322,7 +322,7 @@
         dl.appendChild(el("dt", { text: f.label }))
         dl.appendChild(el("dd", { text: Array.isArray(v) ? v.join("; ") : v }))
       })
-      var edit = el("button", { type: "button", class: "btn ghost", style: "height:32px;padding:0 12px;font-size:13px", text: "Edit", onclick: function () { stepIdx = i; render(true) } })
+      var edit = el("button", { type: "button", class: "btn ghost sm", text: "Edit", onclick: function () { stepIdx = i; render(true) } })
       wrap.appendChild(el("h3", null, [s.title + " ", edit]))
       wrap.appendChild(dl)
     })
@@ -350,7 +350,7 @@
     flat(steps()[stepIdx].fields, d).forEach(function (f) {
       var v = d[f.id]
       var empty = v == null || v === "" || (Array.isArray(v) && !v.length)
-      if (f.required && empty) return bad.push([f, f.type === "checks" || f.type === "radio" ? "Please choose at least one option." : "Please fill this in."])
+      if (f.required && empty) return bad.push([f, f.type === "checks" ? "Please choose at least one option." : f.type === "radio" ? "Please choose an option." : "Please fill this in."])
       if (f.requireAll && (!Array.isArray(v) || v.length < f.options.length)) return bad.push([f, "Please confirm both statements."])
       if (empty) return
       if (f.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return bad.push([f, "Please enter a valid email address."])
