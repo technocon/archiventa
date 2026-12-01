@@ -19,7 +19,7 @@ export const LOGO_HEADER = new URL("./assets/archiventa-horizontal-cinzel-white.
 export const ICON_FOOTER = new URL("./assets/archiventa-mark-white.svg", import.meta.url).href
 
 /** Leave empty until a domain and mailbox exist. While empty, the enquiry form says it is a preview and sends nothing. */
-export const CONTACT_EMAIL = ""
+export const CONTACT_EMAIL = "hello@archiventa.com"
 
 export const SITE_DESCRIPTION =
   "A specialist brokerage connecting authorised holders of historical business archives with AI developers. Broker, never custodian."

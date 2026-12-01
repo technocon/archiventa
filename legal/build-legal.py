@@ -47,7 +47,7 @@ def page(slug, title, body):
 
 ENTITY = "[[Legal entity name and legal form]]"
 ADDRESS = "[[Registered address]]"
-EMAIL = "[[privacy email, e.g. privacy@archiventa.com: make it a mailto link once set]]"
+EMAIL = '<a href="mailto:hello@archiventa.com">hello@archiventa.com</a>'
 
 page("privacy", "Privacy notice", f"""
 <p>This notice explains what personal data {BRAND} processes when you visit archiventa.com or contact us, why, and what rights you have under the EU and UK General Data Protection Regulation (GDPR).</p>
@@ -69,7 +69,7 @@ page("privacy", "Privacy notice", f"""
 <p>When you email us, we process your name, email address, organisation and the contents of your message to answer you and, where relevant, to assess and prepare a possible brokerage engagement.</p>
 <ul>
 <li>Legal basis: steps prior to entering a contract at your request (Art. 6(1)(b) GDPR), and our legitimate interest in answering business enquiries (Art. 6(1)(f) GDPR).</li>
-<li>Email to our domain is forwarded by Cloudflare Email Routing to our mailbox at [[mailbox provider, e.g. Google Workspace or Proton]]. Both act as our processors.</li>
+<li>Email to our domain is received by Cloudflare Email Routing and forwarded to a mailbox hosted by Google (Gmail). We plan to move this mailbox to email hosting on Cloudflare and will update this notice when we do.</li>
 <li>We delete enquiries that do not lead to an engagement after [[24 months]], unless we must keep them longer by law.</li>
 </ul>
 <p><strong>Please describe archives, do not send them.</strong> We only work with descriptive metadata. Do not send files, samples, credentials, or personal data about employees, customers or other individuals. If you do, we will delete it.</p>
@@ -78,7 +78,7 @@ page("privacy", "Privacy notice", f"""
 <p>If we work with you or your organisation (for example as an insolvency practitioner, adviser or buyer), we process business contact details and correspondence to run that relationship, based on the contract or our legitimate interest (Art. 6(1)(b) and (f) GDPR). Records are kept as long as commercial and tax law requires, typically [[6 to 10 years depending on jurisdiction]].</p>
 
 <h2>5. Transfers outside the EU/EEA</h2>
-<p>Cloudflare, Inc. is based in the United States and may process data there. Transfers rely on the EU-U.S. Data Privacy Framework, for which Cloudflare is certified, and on Standard Contractual Clauses. [[Add your mailbox provider's transfer basis if it is outside the EU.]]</p>
+<p>Cloudflare, Inc. is based in the United States and may process data there. Transfers rely on the EU-U.S. Data Privacy Framework, for which Cloudflare is certified, and on Standard Contractual Clauses. Google LLC, which hosts our mailbox, is also certified under the EU-U.S. Data Privacy Framework.</p>
 
 <h2>6. Your rights</h2>
 <p>You can ask for access to, correction or deletion of your personal data, restriction of processing, and a copy of data you provided in a portable format. You can object at any time to processing based on our legitimate interests. Write to {EMAIL}.</p>
@@ -128,7 +128,7 @@ page("imprint", "Imprint", f"""
 <dt>Company</dt><dd>{ENTITY}</dd>
 <dt>Address</dt><dd>{ADDRESS}</dd>
 <dt>Represented by</dt><dd>[[Managing director(s) / directors]]</dd>
-<dt>Email</dt><dd>[[hello@archiventa.com: make it a mailto link once set]]</dd>
+<dt>Email</dt><dd><a href="mailto:hello@archiventa.com">hello@archiventa.com</a></dd>
 <dt>Telephone</dt><dd>[[Phone number]]</dd>
 <dt>Commercial register</dt><dd>[[Register court or chamber of commerce, and registration number]]</dd>
 <dt>VAT ID</dt><dd>[[VAT identification number, if any]]</dd>
