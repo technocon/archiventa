@@ -1,52 +1,44 @@
-# Deploy Archiventa to Cloudflare Pages
+# Deploying archiventa.com
 
-The upload file is `archiventa-pages-upload.zip`. It holds the built site, with security headers in `_headers` and the favicon.
+The site runs as a **Cloudflare Worker with static assets**, built from this
+GitHub repository by Workers Builds. There is no server code: `wrangler.jsonc`
+tells Cloudflare to serve `dist/`, and `public/_headers` sets the security
+headers.
 
-## Option A: Deploy from GitHub as a Worker (what the Cloudflare dashboard offers now)
+## Current setup
 
-Use **Workers & Pages → Create → Import a repository** and pick `technocon/archiventa`. The settings are:
+In **Workers & Pages → archiventa → Settings → Build**:
+
+- Git repository: `technocon/archiventa`, production branch `main`
 - Build command: `npm run build`
-- Deploy command: `npx wrangler deploy`. This reads `wrangler.jsonc`, which uploads `dist/` as static assets.
-- Preview command: leave the default (`npx wrangler preview`)
-- Variable: `NODE_VERSION` = `22`
+- Deploy command: `npx wrangler deploy`
+- Non-production branch deploy command: `npx wrangler versions upload` (the default)
+- Build variable: `NODE_VERSION` = `22`
+- API token: the dedicated "archiventa build token"
 
-Every push to `main` then deploys automatically. `_headers` applies the same way it does on Pages.
+Every push to `main` deploys to production. Custom domain: `archiventa.com`
+(DNS on Cloudflare).
 
-## Option A2: Deploy from GitHub with Pages
+## Branch previews
 
-1. Go to **Workers & Pages → Create → Pages → Connect to Git**, then choose this repository.
-2. Set **Framework preset** to `None`, **Build command** to `npm run build`, and **Build output directory** to `dist`.
-3. Under **Environment variables**, add `NODE_VERSION` = `22`.
-4. Click **Save and Deploy**. From then on, every push to `main` deploys the site, and every other branch gets its own preview address.
+Turn on **Builds for non-production branches** in the same Build settings.
+Each branch push then uploads a version without promoting it, and Cloudflare
+posts a preview URL on the commit / pull request. Check the preview, then merge
+the pull request to deploy.
 
-Note: a Pages project created by direct upload can't be switched to Git later. Choose one method from the start.
+## Rolling back
 
-## Option B: Direct upload
+**Workers & Pages → archiventa → Deployments** lists earlier versions. Pick one
+and roll back; it takes effect in seconds. Then fix forward with a pull request.
 
-### 1. Create the Pages project (one time, about 5 minutes)
+## Secrets (for later Worker code)
 
-1. In the Cloudflare dashboard, go to **Workers & Pages → Create → Pages → Upload assets**.
-2. Name the project `archiventa`. You'll get a free test address, archiventa.pages.dev.
-3. Drag in `archiventa-pages-upload.zip`, or the unzipped folder, and click **Deploy site**.
-4. Open the archiventa.pages.dev link and check the site.
+When the `/api/intake` route is added, the CRM API key and the Turnstile secret
+key go in **Settings → Variables and Secrets** as encrypted secrets. Never commit
+them to the repository.
 
-### 2. Connect the domain
+## Email
 
-1. In the Pages project, go to **Custom domains → Set up a custom domain**, enter `archiventa.com` and confirm. Because the domain is already on Cloudflare, it adds the DNS record for you.
-2. Repeat for `www.archiventa.com`. Then, under the domain's **Rules → Redirect Rules**, add a rule that sends `www.archiventa.com/*` to `https://archiventa.com/${1}` with a 301.
-3. HTTPS certificates are issued automatically, usually within minutes.
-
-## Set up the contact email (free)
-
-1. On the archiventa.com domain, go to **Email → Email Routing → Get started**.
-2. Create `hello@archiventa.com`, or another address you prefer, and forward it to your own inbox. Cloudflare sends a confirmation email to that inbox first.
-3. Tell Claude the address. It goes into `CONTACT_EMAIL` in `src/brand.ts`, and the enquiry form then works after a rebuild.
-
-## Still deliberately switched off
-
-- **Search indexing.** `index.html` carries `noindex`, so Google won't list the site yet. Remove it once the imprint (Impressum) and privacy notice pages exist.
-- **Enquiry form.** It sends nothing until the contact email is set.
-
-## Updating later
-
-With GitHub, edit `src/brand.ts` and push. With direct upload, run `npm run build` and upload the new `dist/` folder under **Create deployment**. Either way, earlier deployments stay available, so you can roll back with one click.
+`hello@archiventa.com` is set up in **Email → Email Routing** on the
+archiventa.com zone and forwards to the owner's inbox. If it moves to another
+mail host, update the privacy notice (see README, Legal pages).
