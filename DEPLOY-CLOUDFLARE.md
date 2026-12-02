@@ -1,9 +1,9 @@
 # Deploying archiventa.com
 
 The site runs as a **Cloudflare Worker with static assets**, built from this
-GitHub repository by Workers Builds. There is no server code: `wrangler.jsonc`
-tells Cloudflare to serve `dist/`, and `public/_headers` sets the security
-headers.
+GitHub repository by Workers Builds. `wrangler.jsonc` tells Cloudflare to serve
+`dist/` (with `public/_headers` setting the security headers) and to run
+`worker/index.ts` only for `/api/*`.
 
 ## Current setup
 
@@ -32,11 +32,30 @@ the pull request to deploy.
 **Workers & Pages → archiventa → Deployments** lists earlier versions. Pick one
 and roll back; it takes effect in seconds. Then fix forward with a pull request.
 
-## Secrets (for later Worker code)
+## Intake API: switching it on
 
-When the `/api/intake` route is added, the CRM API key and the Turnstile secret
-key go in **Settings → Variables and Secrets** as encrypted secrets. Never commit
-them to the repository.
+The Worker, the D1 database `archiventa-intake` and the 15-minute cron are
+created by the deploy. Direct submission stays off until step 2 is done. Set
+these in **Workers & Pages → archiventa → Settings → Variables and Secrets**,
+type **Secret** (never commit them):
+
+1. **Notification address.** Check that the address is a verified destination
+   in **Email → Email Routing → Destination addresses** for archiventa.com.
+2. `NOTIFY_TO`: that address. This switches direct submission on.
+3. `TWENTY_URL` (e.g. `https://crm.example.com`) and `TWENTY_API_KEY` (Twenty:
+   Settings → APIs & Webhooks → create key). Twenty must be reachable from the
+   internet over HTTPS, for example through a Cloudflare Tunnel. Without these,
+   submissions are stored and emailed, and sync once they are added.
+4. Turnstile (recommended): **Turnstile → Add widget** for archiventa.com,
+   managed mode. Set `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET`.
+
+Check it: open https://archiventa.com/api/intake. It should show
+`"enabled":true`.
+
+Submissions are in **Storage & Databases → D1 → archiventa-intake → submissions**.
+`sync_status` is `synced`, `retrying` (Twenty unreachable, will retry),
+`failed` (gave up after about three days; `sync_error` says why) or
+`not_configured` (Twenty secrets not set yet).
 
 ## Email
 

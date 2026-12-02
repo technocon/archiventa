@@ -1,16 +1,21 @@
 /*
  * Archiventa intake questionnaire. Plain JS, no dependencies, no storage on the device.
  *
- * Submission: while ENDPOINT is empty, the answers become an email to CONTACT_EMAIL that
- * the visitor sends from their own mail program (nothing leaves the page until they do).
- * When the Worker endpoint exists (e.g. "/api/intake", which will forward to Twenty CRM),
- * set ENDPOINT and the same payload is POSTed as JSON:
- *   { form: "holder"|"adviser"|"buyer", version, answers: { fieldId: value }, labels: {...} }
- * Field ids are stable: map them to Twenty fields in the Worker, not here.
+ * Submission: on load the page asks the Worker (GET /api/intake) whether direct submission is
+ * switched on. If it is, the answers are POSTed as JSON to /api/intake, which stores them in D1
+ * and forwards them to Twenty CRM (see worker/index.ts):
+ *   { form: "holder"|"adviser"|"buyer", version, answers: { fieldId: value }, labels: {...},
+ *     turnstileToken?, website (honeypot, always empty for people) }
+ * If it isn't, or the request fails, the answers become an email to CONTACT_EMAIL that the
+ * visitor sends from their own mail program (nothing leaves the page until they do).
+ * Field ids are stable: worker/score.ts and the internal scorecard rely on them.
  */
 (function () {
   "use strict"
-  var ENDPOINT = ""
+  var API = "/api/intake"
+  var ENDPOINT = ""      // set to API once the Worker says direct submission is on
+  var TS_KEY = null      // Turnstile site key, from the same answer
+  var tsToken = ""
   var CONTACT_EMAIL = "hello@archiventa.com"
   var VERSION = "2026-12-01"
 
@@ -321,6 +326,10 @@
     if (s === FINAL) {
       card.appendChild(renderReview())
       if (!ENDPOINT) card.appendChild(el("p", { class: "notice", text: "Sending opens your own email program with these answers addressed to " + CONTACT_EMAIL + ". Nothing reaches us until you press send there." }))
+      else {
+        card.appendChild(el("div", { class: "hp", "aria-hidden": "true" }, [el("label", { for: "f-website", text: "Leave this empty" }), el("input", { type: "text", id: "f-website", name: "website", tabindex: "-1", autocomplete: "off" })]))
+        if (TS_KEY) { var ts = el("div", { class: "turnstile" }); card.appendChild(ts); mountTurnstile(ts) }
+      }
     }
     s.fields.forEach(function (f) {
       if (f.when && !f.when(d)) return
@@ -412,7 +421,7 @@
 
   function payload() {
     var d = data[role], answers = {}, labels = {}
-    FORMS[role].forEach(function (s) {
+    steps().forEach(function (s) {
       flat(s.fields, d).forEach(function (f) {
         var v = d[f.id]
         if (v == null || v === "" || (Array.isArray(v) && !v.length)) return
@@ -439,11 +448,23 @@
   function send() {
     var p = payload()
     if (ENDPOINT) {
+      if (TS_KEY && !tsToken) return alertBox("Please complete the check above, then press Submit.")
       var btn = app.querySelector('button[type="submit"]')
+      var hp = document.getElementById("f-website")
       btn.disabled = true; btn.textContent = "Sending…"
-      fetch(ENDPOINT, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(p) })
-        .then(function (r) { if (!r.ok) throw new Error(r.status); done(p, true) })
-        .catch(function () { btn.disabled = false; btn.textContent = "Submit"; alertBox("Sending failed. Please try again, or email " + CONTACT_EMAIL + ".") })
+      var body = Object.assign({}, p, { turnstileToken: tsToken, website: hp ? hp.value : "" })
+      fetch(ENDPOINT, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
+        .then(function (r) {
+          if (r.ok) return done(p, true)
+          if (r.status === 429) { btn.disabled = false; btn.textContent = "Submit"; return alertBox("Too many submissions from this connection. Please try again in an hour, or email " + CONTACT_EMAIL + ".") }
+          if (r.status === 403 && TS_KEY) { btn.disabled = false; btn.textContent = "Submit"; tsToken = ""; if (window.turnstile) window.turnstile.reset(); return alertBox("The check didn't go through. Please complete it again and press Submit.") }
+          throw new Error(r.status)
+        })
+        .catch(function () {
+          // Fall back to email so nothing is lost.
+          ENDPOINT = ""; render(false)
+          alertBox("We couldn't submit your answers directly. Press \"Send by email\" to send them from your own email program instead.")
+        })
       return
     }
     var subject = "Intake: " + FORM_NAMES[role] + (p.answers.company ? " – " + p.answers.company : p.answers.organisation ? " – " + p.answers.organisation : "")
@@ -473,6 +494,28 @@
     ]))
     var t = document.getElementById("step-title"); if (t) t.focus()
   }
+
+  /* ---------- direct submission and Turnstile ---------- */
+
+  function mountTurnstile(box) {
+    function go() { window.turnstile.render(box, { sitekey: TS_KEY, theme: "dark", callback: function (t) { tsToken = t }, "expired-callback": function () { tsToken = "" }, "error-callback": function () { tsToken = "" } }) }
+    tsToken = ""
+    if (window.turnstile) return go()
+    var s = document.createElement("script")
+    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+    s.async = true
+    s.onload = go
+    document.head.appendChild(s)
+  }
+
+  if (window.fetch) fetch(API, { headers: { accept: "application/json" } })
+    .then(function (r) { return r.ok ? r.json() : null })
+    .then(function (c) {
+      if (!c || !c.enabled) return
+      ENDPOINT = API; TS_KEY = c.turnstileSiteKey || null
+      if (steps()[stepIdx] === FINAL) render(false)
+    })
+    .catch(function () {})
 
   /* ---------- role switch ---------- */
 

@@ -5,8 +5,8 @@ historical business archives with AI developers. Live at
 https://archiventa.com.
 
 React + TypeScript + Vite, with gsap for animation and Cinzel self-hosted
-via `@fontsource/cinzel`. No backend, no tracking, no external fonts or
-scripts.
+via `@fontsource/cinzel`. No tracking and no external fonts. The only server
+code is a small Worker for `/api/intake` (see below).
 
 ## How changes go live
 
@@ -39,6 +39,7 @@ preview outside Cloudflare.
 | Legal pages (generated) | `public/privacy/`, `public/terms/`, `public/imprint/` |
 | Legal page source texts | `legal/build-legal.py` |
 | Intake questionnaire | `public/intake/` |
+| Intake API (Worker), lead scoring, D1 schema | `worker/` |
 | Cloudflare Worker config | `wrangler.jsonc` |
 
 The header uses `archiventa-horizontal-cinzel-white.svg` and the footer icon is
@@ -63,12 +64,31 @@ sent to a server). `intake.js` reads it once, clears it from the address bar, an
 fills the main description field (`description` for holders and advisers,
 `domains` for buyers).
 
-While `ENDPOINT` in `public/intake/intake.js` is empty, answers go out as an
-email the visitor sends to `hello@archiventa.com`. To connect a CRM (planned:
-a self-hosted Twenty), add a Worker route such as `/api/intake` that accepts
-the JSON payload described at the top of `intake.js`, protect it with
-Cloudflare Turnstile, keep the CRM API key in a Worker secret (never in the
-repo), set `ENDPOINT`, and update section 3 of the privacy notice.
+### Direct submission and Twenty CRM
+
+`worker/index.ts` handles `/api/intake`; everything else is served straight
+from `dist/`. On submit it:
+
+1. stores the answers in the D1 database `archiventa-intake` (Western Europe),
+   with a 100-point score for archive holders (`worker/score.ts`, the rubric
+   from section 11 of the business plan);
+2. emails a notification with the answers and score to `NOTIFY_TO`;
+3. pushes the lead to Twenty (a Person plus a Note). If Twenty is unreachable
+   the row stays queued, and a cron trigger retries it every 15 minutes for
+   about three days. Nothing is lost while the CRM is offline.
+
+The form asks `GET /api/intake` whether direct submission is on. It is on only
+once the `NOTIFY_TO` secret is set; until then, and whenever a submission
+fails, the form falls back to "Send by email". Setup steps and secrets are in
+`DEPLOY-CLOUDFLARE.md`.
+
+To see submissions: Cloudflare dashboard, Storage & Databases, D1,
+`archiventa-intake`, table `submissions` (`sync_status` shows which reached
+Twenty).
+
+Local testing: put test values in `.dev.vars` (git-ignored), run
+`npx wrangler d1 execute archiventa-intake --local --file worker/schema.sql`
+once, then `npm run build && npx wrangler dev --test-scheduled`.
 
 ## Legal pages
 

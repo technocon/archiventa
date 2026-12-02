@@ -121,3 +121,7 @@ pre.summary{white-space:pre-wrap;background:var(--field);border:1px solid var(--
 
 .foot{display:flex;gap:20px;flex-wrap:wrap;padding-top:22px;padding-bottom:40px;border-top:1px solid var(--border);font-size:13.5px}
 .foot a{color:var(--mute);text-decoration:none}.foot a:hover{color:var(--fg)}
+
+/* Direct submission: honeypot (hidden from people and screen readers) and the Turnstile check */
+.hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.turnstile{margin:0 0 16px;min-height:65px}
