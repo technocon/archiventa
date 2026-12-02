@@ -3,7 +3,7 @@ Placeholders in [[double brackets]] render highlighted so nothing unfinished goe
 Run: python3 legal/build-legal.py   (then npm run build)"""
 import re, pathlib, html
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-UPDATED = "1 December 2026"
+UPDATED = "2 December 2026"
 BRAND = "Archiventa"
 
 CSS = """:root{--bg:#050506;--fg:#f5f5f6;--mute:#a3a3ab;--dim:#77777f;--line:rgba(214,228,255,.13);--accent:#f0a878}
@@ -57,19 +57,24 @@ page("privacy", "Privacy notice", f"""
 <p>[[If the company is established outside the EU: name and address of the EU representative under Art. 27 GDPR, and of the UK representative if relevant.]]</p>
 
 <h2>2. Visiting the website</h2>
-<p>The site is hosted on Cloudflare Pages. When you load a page, Cloudflare necessarily processes technical data: your IP address, the date and time, the page requested, the referring page, and your browser and device type. This is needed to deliver the site and protect it against abuse.</p>
+<p>The site is hosted on Cloudflare Workers. When you load a page, Cloudflare necessarily processes technical data: your IP address, the date and time, the page requested, the referring page, and your browser and device type. This is needed to deliver the site and protect it against abuse.</p>
 <ul>
 <li>Legal basis: our legitimate interest in a secure, working website (Art. 6(1)(f) GDPR).</li>
 <li>Cloudflare, Inc. acts as our processor under its Data Processing Addendum. Retention of these logs follows Cloudflare's standard settings; we do not keep separate copies.</li>
 </ul>
-<p>The site uses <strong>no cookies, no analytics, no advertising or tracking tools, and no third-party fonts or scripts</strong>. Nothing is stored on your device.</p>
+<p>The site uses <strong>no cookies, no analytics, and no advertising or tracking tools</strong>, and loads no third-party fonts. The only third-party script is Cloudflare Turnstile, which may load on the last step of the questionnaire to tell people from bots (see section 3).</p>
 
 <h2>3. Enquiries</h2>
-<p>The enquiry box on the home page and the questionnaire at <a href="/intake/">/intake/</a> do not send anything to us by themselves, and they store nothing on your device. When you choose "Send by email", your own email program opens with your answers, and nothing reaches us unless you send that email. The questionnaire asks only for your own contact details and a description of the records; it does not accept files.</p>
-<p>When you email us, we process your name, email address, organisation and the contents of your message to answer you and, where relevant, to assess and prepare a possible brokerage engagement.</p>
+<p>The enquiry box on the home page passes what you type to the questionnaire at <a href="/intake/">/intake/</a> within your browser; it sends nothing to us. The questionnaire asks only for your own contact details and a description of the records, and it does not accept files. You send your answers in one of two ways:</p>
+<ul>
+<li><strong>Submit</strong>: your answers go directly to us when you press Submit on the last step. We store them in a database hosted by Cloudflare (Cloudflare D1, located in Western Europe), send ourselves a notification email, and copy them into our customer relationship management system (Twenty), which we run on our own server. To limit abuse we keep a one-way hash of your IP address combined with the date, which cannot be read back as your IP address. Where enabled, Cloudflare Turnstile checks that a person is submitting; Cloudflare processes technical data about your browser for this, as our processor.</li>
+<li><strong>Send by email</strong>: if direct submission is unavailable, your own email program opens with your answers, and nothing reaches us unless you send that email.</li>
+</ul>
+<p>We process your name, email address, organisation and your answers to reply to you and, where relevant, to assess and prepare a possible brokerage engagement. To decide which opportunities to look at first, we give archive descriptions an internal score. The score only sets the order in which a person reviews them; it is not a decision about you.</p>
 <ul>
 <li>Legal basis: steps prior to entering a contract at your request (Art. 6(1)(b) GDPR), and our legitimate interest in answering business enquiries (Art. 6(1)(f) GDPR).</li>
 <li>Email to our domain is received by Cloudflare Email Routing and forwarded to a mailbox hosted by Google (Gmail). We plan to move this mailbox to email hosting on Cloudflare and will update this notice when we do.</li>
+<li>Questionnaire answers are stored in Cloudflare D1 and in our CRM, and also reach us by email.</li>
 <li>We delete enquiries that do not lead to an engagement after [[24 months]], unless we must keep them longer by law.</li>
 </ul>
 <p><strong>Please describe archives, do not send them.</strong> We only work with descriptive metadata. Do not send files, samples, credentials, or personal data about employees, customers or other individuals. If you do, we will delete it.</p>

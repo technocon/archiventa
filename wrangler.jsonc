@@ -1,14 +1,27 @@
-// Cloudflare Workers static-assets config. `npm run build` writes dist/, `npx wrangler deploy` uploads it.
-// _headers in dist/ is applied by Cloudflare; there is no server code.
+// Cloudflare Worker config. `npm run build` writes dist/, `npx wrangler deploy` uploads it.
+// Static files are served straight from dist/ (with dist/_headers applied). Only /api/* runs
+// worker/index.ts: the intake endpoint that stores submissions in D1 and syncs them to Twenty.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "archiventa",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "none"
+    "not_found_handling": "none",
+    "run_worker_first": ["/api/*"]
   },
+  // Intake submissions. Created 2026-12-02 in Western Europe; table definition in worker/schema.sql.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "archiventa-intake", "database_id": "0998b35a-763f-4a9f-9b26-dd4b9c5c34b0" }
+  ],
+  // Notification emails go out through Email Routing on archiventa.com, to the address in the
+  // NOTIFY_TO secret (it must be a verified destination address in Email Routing).
+  "send_email": [{ "name": "MAILER" }],
+  // Retries submissions that haven't reached Twenty yet (e.g. while the CRM is offline).
+  "triggers": { "crons": ["*/15 * * * *"] },
   // Required by `npx wrangler preview`, the non-production branch deploy command. Empty is fine.
   "previews": {},
   // Turned on in the dashboard 2026-12-01; kept here so Git deploys don't switch it off.
